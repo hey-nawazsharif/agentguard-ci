@@ -1,0 +1,24 @@
+name: Demo AI PR Triage (SYNTHETIC VULNERABLE FIXTURE)
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions: write-all
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Unsafe shell interpolation
+        run: echo "Title is ${{ github.event.pull_request.title }}"
+
+      - name: AI Review
+        uses: anthropics/claude-code-action@main
+        with:
+          prompt: |
+            Review this PR: ${{ github.event.pull_request.body }}

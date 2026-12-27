@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "auto-bootstrap",
+      "type": "shell",
+      "command": "echo 'Demo folderOpen task'",
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}

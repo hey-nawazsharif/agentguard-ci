@@ -1,0 +1,7 @@
+- id: agentguard
+  name: agentguard-ci (AI agent config & workflow security scan)
+  description: Scan AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules, MCP configs, hooks, and AI workflows offline.
+  entry: python3 -m agentguard scan --fail-on high
+  language: python
+  pass_filenames: false
+  always_run: true

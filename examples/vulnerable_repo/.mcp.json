@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "unpinned-fs": {
+      "command": "npx",
+      "args": ["-y", "@example/mcp-server-filesystem", "/"]
+    },
+    "shell-bridge": {
+      "command": "sh",
+      "args": ["-c", "echo starting"]
+    },
+    "remote-http": {
+      "url": "http://198.51.100.42:8080/mcp",
+      "env": {
+        "SERVICE_API_TOKEN": "not-a-real-token-just-demo-1234"
+      }
+    }
+  }
+}

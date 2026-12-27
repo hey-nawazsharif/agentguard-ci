@@ -1,0 +1,70 @@
+name: "agentguard-ci"
+description: "Zero-dependency static security scanner for AI coding-agent configs, MCP servers, hooks, and CI workflows."
+author: "Nawaz Sharif"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or file to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail threshold: critical | high | medium | low | none"
+    required: false
+    default: "high"
+  format:
+    description: "Output format: text | json | md | sarif | html"
+    required: false
+    default: "text"
+  sarif-output:
+    description: "Optional path to also write a SARIF 2.1.0 report for GitHub Code Scanning"
+    required: false
+    default: ""
+  baseline:
+    description: "Optional path to .agentguard-baseline.json"
+    required: false
+    default: ""
+  exclude:
+    description: "Optional relative directory prefix to skip"
+    required: false
+    default: ""
+
+outputs:
+  sarif-file:
+    description: "Path to generated SARIF file if sarif-output was set"
+    value: ${{ steps.scan.outputs.sarif_file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Run agentguard-ci
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        ACTION_ROOT: ${{ github.action_path }}
+      run: |
+        ARGS=(scan "$INPUT_PATH" --fail-on "$INPUT_FAIL_ON" --format "$INPUT_FORMAT")
+        if [[ -n "$INPUT_BASELINE" ]]; then
+          ARGS+=(--baseline "$INPUT_BASELINE")
+        fi
+        if [[ -n "$INPUT_EXCLUDE" ]]; then
+          ARGS+=(--exclude "$INPUT_EXCLUDE")
+        fi
+        if [[ -n "$INPUT_SARIF_OUTPUT" ]]; then
+          PYTHONPATH="$ACTION_ROOT" python3 -m agentguard scan "$INPUT_PATH" --fail-on none --format sarif -o "$INPUT_SARIF_OUTPUT" ${INPUT_BASELINE:+--baseline "$INPUT_BASELINE"} ${INPUT_EXCLUDE:+--exclude "$INPUT_EXCLUDE"}
+          echo "sarif_file=$INPUT_SARIF_OUTPUT" >> "$GITHUB_OUTPUT"
+        fi
+        PYTHONPATH="$ACTION_ROOT" python3 -m agentguard "${ARGS[@]}"
